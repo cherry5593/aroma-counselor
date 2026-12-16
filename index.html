@@ -149,15 +149,41 @@
       border-radius: 10px;
       margin: 20px 0;
     }
+    /* ===== 印刷用（A4・1枚に収める） ===== */
+    body.printing { background:#fff !important; padding:0 !important; margin:0 !important; max-width:none !important; min-height:0 !important; }
+    body.printing .container { width:718px; padding:0; box-shadow:none; background:#fff; border-radius:0; }
+    body.printing .subtitle, body.printing .input-section, body.printing .no-print { display:none !important; }
+    body.printing h1 { font-size:15px; margin:0 0 2px; text-shadow:none; }
+    body.printing h1 br { display:none; }
+    body.printing .result { margin:0; padding:0; box-shadow:none; border-radius:0; font-size:10px; line-height:1.4;
+      column-count:2; column-gap:12px; }
+    body.printing .print-head, body.printing .jikkan-title { column-span:all; }
+    body.printing .print-head { margin-bottom:4px !important; font-size:10px !important; }
+    body.printing .jikkan-title { font-size:14px; padding:4px; margin:0 0 6px; border-radius:6px; text-shadow:none; }
+    body.printing .section, body.printing .personality-grid, body.printing .fortune-section,
+    body.printing .lucky-item, body.printing .kuubou-section, body.printing .warning {
+      margin:0 0 6px !important; padding:5px 7px !important; border-radius:5px !important;
+      break-inside:avoid; page-break-inside:avoid; box-shadow:none !important; }
+    body.printing .personality-grid { gap:5px; padding:0 !important; }
+    body.printing .personality-item { padding:5px 7px; }
+    body.printing h3 { font-size:11px !important; margin:0 0 2px !important; }
+    body.printing h4 { font-size:10.5px; margin:0 0 2px; }
+    body.printing p { margin:1px 0 !important; }
+    body.printing ul { margin:0; padding-left:14px; }
+    body.printing small { font-size:9px; }
+    body.printing table { margin:3px 0 !important; }
+    body.printing table th, body.printing table td { padding:2px 4px !important; font-size:11px !important; }
+    body.printing .section div[style*="margin:4px"] { margin:1px 0 !important; }
+    body.printing .section div[style*="margin:4px"] span { width:14px !important; height:9px !important; }
+    body.printing .aroma-list { margin:2px 0; }
+    body.printing .aroma-item { padding:1px 6px; margin:1px; font-size:10px; }
+    body.printing .color-box { width:10px; height:10px; margin-right:3px; }
+    body.printing .bio-y { padding:1px 6px !important; margin:1px 0 !important; border-radius:3px !important; border-left-width:3px !important; }
+    body.printing .bio-m { padding:1px 6px !important; font-size:10px !important; }
     @media print {
-      @page { size: A4; margin: 12mm; }
+      @page { size: A4; margin: 10mm; }
       * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      body { background: #fff !important; padding: 0; max-width: none; min-height: 0; }
-      .container { box-shadow: none; padding: 0; background: #fff; }
       .subtitle, .input-section, .no-print { display: none !important; }
-      .result { box-shadow: none; padding: 0; margin-top: 10px; }
-      .section, .jikkan-title, table { break-inside: avoid; page-break-inside: avoid; }
-      h1 { font-size: 1.5em; margin-bottom: 4px; }
     }
     @media (max-width: 600px) {
       .personality-grid { grid-template-columns: 1fr; }
@@ -194,7 +220,7 @@
 
   <div class="result" id="result"></div>
   <div id="printArea" class="no-print" style="display:none;text-align:center;margin-top:20px;">
-    <button onclick="window.print()">🖨 印刷する（PDF保存もできます）</button>
+    <button onclick="printResult()">🖨 印刷する（A4・1枚／PDF保存もできます）</button>
   </div>
 </div>
 
@@ -688,7 +714,7 @@ function buildBiorhythmHtml(kuboFirst, kuboType, birthYear, nenKan, gender){
     const isKubo = (shi===kuboFirst||shi===(kuboFirst+1)%12);
     const col = info.s==='good' ? '#e8f5e9' : info.s==='caution' ? '#fdecea' : '#f5f5f5';
     const bc  = info.s==='good' ? '#4CAF50' : info.s==='caution' ? '#e57373' : '#9e9e9e';
-    h += '<div style="background:'+col+';border-left:4px solid '+bc+';border-radius:8px;padding:8px 12px;margin:6px 0;">'
+    h += '<div class="bio-y" style="background:'+col+';border-left:4px solid '+bc+';border-radius:8px;padding:8px 12px;margin:6px 0;">'
        + '<strong>'+y+'年　'+ph+(info.star?' ⭐':'')+(isKubo?' <span style="color:#c04040;">【空亡】</span>':'')+'</strong>　<span style="font-size:0.9em;">'+info.d+'</span></div>';
   }
   h += '<p><small>※バイオリズムは、12年でめぐる運気の季節の流れを表しています。</small></p>';
@@ -698,7 +724,7 @@ function buildBiorhythmHtml(kuboFirst, kuboType, birthYear, nenKan, gender){
   for(let mo = 1; mo <= 12; mo++){
     const mShi = (mo === 12) ? 0 : mo; // 1月=丑(1)〜11月=亥(11)、12月=子(0)
     const ph = bioPhase(mShi, kuboFirst, isEven);
-    h += '<div style="padding:4px 10px;border-bottom:1px dashed #ddd;font-size:0.95em;"><strong>'+mo+'月 '+ph+((mShi===kuboFirst||mShi===(kuboFirst+1)%12)?' <span style="color:#c04040;">【空亡】</span>':'')+'</strong>：'+BIO_MONTH[ph]+'</div>';
+    h += '<div class="bio-m" style="padding:4px 10px;border-bottom:1px dashed #ddd;font-size:0.95em;"><strong>'+mo+'月 '+ph+((mShi===kuboFirst||mShi===(kuboFirst+1)%12)?' <span style="color:#c04040;">【空亡】</span>':'')+'</strong>：'+BIO_MONTH[ph]+'</div>';
   }
   h += '<p><small>※月の区切りは節入り（各月4〜8日頃）を目安にしてください。</small></p></div>';
   return h;
@@ -717,7 +743,7 @@ uranai = function(){
   const hv = document.getElementById('birthHour').value;
   const g = document.getElementById('gender').value === 'male' ? '男性' : '女性';
   const t = new Date();
-  const info = '<div style="text-align:center;font-size:0.95em;color:#4a5568;margin-bottom:12px;">'
+  const info = '<div class="print-head" style="text-align:center;font-size:0.95em;color:#4a5568;margin-bottom:12px;">'
     + '生年月日：' + b[0] + '年' + parseInt(b[1]) + '月' + parseInt(b[2]) + '日'
     + '　生まれた時間：' + (hv === '-1' ? '不明' : hv + '時台')
     + '　性別：' + g
@@ -725,6 +751,23 @@ uranai = function(){
   res.innerHTML = info + res.innerHTML;
   document.getElementById('printArea').style.display = 'block';
 };
+
+// ===== 印刷のとき、A4・1枚に収まるように自動で縮小 =====
+function preparePrint(){
+  const c = document.querySelector('.container');
+  document.body.classList.add('printing');
+  c.style.zoom = '';
+  const pageH = 1046; // A4（余白10mm）の高さ：277mm
+  const h = c.scrollHeight;
+  if (h > pageH) c.style.zoom = String(Math.floor(pageH / h * 1000) / 1000 * 0.98);
+}
+function endPrint(){
+  document.body.classList.remove('printing');
+  document.querySelector('.container').style.zoom = '';
+}
+function printResult(){ preparePrint(); setTimeout(function(){ window.print(); }, 50); }
+window.addEventListener('beforeprint', preparePrint);
+window.addEventListener('afterprint', endPrint);
 
 </script>
 
